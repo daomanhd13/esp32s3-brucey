@@ -39,6 +39,14 @@ jobs:
           fi
           unzip -q "${zips[0]}" -d work
 
+      - name: Fix case-sensitive header name (Explorer.h vs explorer.h)
+        run: |
+          # The source includes "Explorer.h" but ships src/explorer.h.
+          # That resolves on case-insensitive filesystems (macOS/Windows)
+          # but not on Linux runners, so add a matching-case copy.
+          SRC=work/ESP-HACK-BRUCEY-S3/src
+          [ -f "$SRC/explorer.h" ] && cp "$SRC/explorer.h" "$SRC/Explorer.h"
+
       - name: Build
         run: pio run -d work/ESP-HACK-BRUCEY-S3 -e "$PIO_ENV"
 
