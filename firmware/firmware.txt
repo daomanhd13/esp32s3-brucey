@@ -9,4 +9,5 @@ SD: SCK12 MOSI11 MISO3 CS46
 CC1101: CS10 GDO0=2
 NRF24: CSN14 CE15
 IR: TX9 RX8
-Buttons: UP1 DOWN4 BACK5 RIGHT6 OK7
+Buttons: UP1 DOWN4 BACK5 RIGHT6 OK7; onboard BOOT GPIO0
+Gestures (all buttons): short=Next, double within 300ms=Previous, hold >=550ms=Select, hold >=1200ms=Back

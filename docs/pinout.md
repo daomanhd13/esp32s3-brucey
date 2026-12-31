@@ -68,6 +68,7 @@ SD MISO is intentionally separate from RF MISO.
 | Middle / OK | 7 |
 
 All buttons are active-low using internal pull-ups.
+All five external buttons and the onboard BOOT button (GPIO0) use the same gestures: short press for Next, double press within 300 ms for Previous, hold for at least 550 ms for Select, and hold for at least 1200 ms for Back. The short-press action waits 300 ms to distinguish a double press; gestures are classified on release. Holding BOOT while resetting still invokes the ESP32-S3 bootloader.
 
 ## Quick reference
 
