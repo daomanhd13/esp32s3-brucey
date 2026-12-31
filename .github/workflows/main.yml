@@ -1,0 +1,63 @@
+name: Build firmware
+
+on:
+  push:
+    branches: [main]
+    paths: ['firmware/**', '.github/workflows/build.yml']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PIO_ENV: BRUCEY_S3_SSD1306
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/*.zip') }}
+          restore-keys: pio-${{ runner.os }}-
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Extract source
+        run: |
+          shopt -s nullglob
+          zips=(firmware/ESP-HACK*.zip)
+          if [ ${#zips[@]} -ne 1 ]; then
+            echo "Expected exactly one ESP-HACK*.zip in firmware/, found ${#zips[@]}"
+            exit 1
+          fi
+          unzip -q "${zips[0]}" -d work
+
+      - name: Build
+        run: pio run -d work/ESP-HACK-BRUCEY-S3 -e "$PIO_ENV"
+
+      - name: Merge flashable image
+        run: |
+          B=work/ESP-HACK-BRUCEY-S3/.pio/build/$PIO_ENV
+          P=$HOME/.platformio/packages
+          mkdir -p out
+          python "$P/tool-esptoolpy/esptool.py" --chip esp32s3 merge_bin \
+            -o out/brucey-factory.bin \
+            --flash_mode keep --flash_freq keep --flash_size 16MB \
+            0x0     "$B/bootloader.bin" \
+            0x8000  "$B/partitions.bin" \
+            0xe000  "$P/framework-arduinoespressif32/tools/partitions/boot_app0.bin" \
+            0x10000 "$B/firmware.bin"
+          cp "$B/firmware.bin" out/brucey-app.bin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brucey-s3-firmware
+          path: out/*.bin
+          if-no-files-found: error
