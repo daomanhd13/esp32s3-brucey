@@ -15,7 +15,7 @@ The current firmware in this repository is the hardware-specific ESP-HACK port u
 - PN532 in I2C mode
 - MicroSD
 - KY-005 IR TX / KY-022 IR RX
-- 5 active-low buttons
+- 5 active-low buttons plus the onboard BOOT button
 - LiPo + TP4056/protection + 5.1 V boost
 
 ## Current pinout
@@ -42,6 +42,8 @@ The current firmware in this repository is the hardware-specific ESP-HACK port u
 | Left / Back | 5 |
 | Right | 6 |
 | Middle / OK | 7 |
+
+All six buttons use the same gestures: short press for Next, double press within 300 ms for Previous, hold for at least 550 ms for Select, and hold for at least 1200 ms for Back. The short-press action waits 300 ms to distinguish a double press. These gestures are classified on release. Holding BOOT while resetting still invokes the ESP32-S3 bootloader.
 
 The SD MISO was moved from GPIO13 to GPIO3 because the SD breakout did not release MISO correctly when deselected.
 
