@@ -52,15 +52,16 @@ jobs:
 
       - name: Merge flashable image
         run: |
+          pip install esptool
           B=work/ESP-HACK-BRUCEY-S3/.pio/build/$PIO_ENV
-          P=$HOME/.platformio/packages
+          P=$HOME/.platformio/packages/framework-arduinoespressif32/tools/partitions
           mkdir -p out
-          python "$P/tool-esptoolpy/esptool.py" --chip esp32s3 merge_bin \
+          esptool --chip esp32s3 merge-bin \
             -o out/brucey-factory.bin \
-            --flash_mode keep --flash_freq keep --flash_size 16MB \
+            --flash-mode keep --flash-freq keep --flash-size 16MB \
             0x0     "$B/bootloader.bin" \
             0x8000  "$B/partitions.bin" \
-            0xe000  "$P/framework-arduinoespressif32/tools/partitions/boot_app0.bin" \
+            0xe000  "$P/boot_app0.bin" \
             0x10000 "$B/firmware.bin"
           cp "$B/firmware.bin" out/brucey-app.bin
 
